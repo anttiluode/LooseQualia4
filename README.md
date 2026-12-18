@@ -1,5 +1,7 @@
 # LooseQualia4
 
+![pic](pic.png)
+
 **Four places to put a thought.** A picture prompt with one slot each for light, character, place and thing.
 Each slot holds a point in Qwen's space, written after block 8 instead of a word. Each slot can rest on a concept,
 or slide toward another one while the others stay where they are.
