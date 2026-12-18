@@ -1,0 +1,164 @@
+"""LooseQualia4: four places to put a thought, each sliding on its own.
+
+    python3.13 loose4.py           # Qwen3-4B + FLUX.2 klein on the card; opens http://127.0.0.1:8044
+    python3.13 loose4.py --tiny    # random tiny models: plumbing only
+
+The picture is "a photograph of the <light> <character> <place> <thing>". Every slot is written after block 8
+as a point in Qwen's space, not as a word. A slot can rest on a concept or slide toward another one while the other
+slots stay where they are: the PaintBySlidingConcepts reset-and-slide, now one slot at a time. Wander lets the
+slots drift by themselves. Every slide is saved as a GIF in runs/.
+"""
+import argparse
+import base64
+import io
+import json
+import os
+import threading
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import torch
+
+import bridge
+from slots import PALETTE, ROLES, Slots, save_gif, dump
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def data_url(img):
+    buf = io.BytesIO()
+    img.save(buf, format='JPEG', quality=90)
+    return 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
+
+
+class Studio:
+    def __init__(self, sl, runs, size):
+        self.sl, self.runs, self.size = sl, runs, size
+        self.lock = threading.Lock()
+        os.makedirs(runs, exist_ok=True)
+
+    @staticmethod
+    def active(slots):
+        """The slots that are on, in role order, with their words cleaned; at least the thing."""
+        out = []
+        for role in ROLES:
+            s = next((x for x in slots if x.get('role') == role), None)
+            if s and s.get('on', True) and str(s.get('a', '')).strip():
+                out.append(dict(role=role, a=str(s['a']).strip(), b=str(s.get('b') or '').strip() or None,
+                                t=float(s.get('t', 0))))
+        return out
+
+    def paint(self, req):
+        slots = self.active(req.get('slots', []))
+        if not slots:
+            return dict(error='turn on at least one slot')
+        size, seed = int(req.get('size', self.size)), int(req.get('seed', 11))
+        with self.lock:
+            t0 = time.time()
+            img = self.sl.paint_many([slots], size, seed)[0]
+        return dict(img=data_url(img), label=Slots.label(slots), seconds=round(time.time() - t0, 1))
+
+    def slide(self, req):
+        """One slot from its 'a' to its 'b' in n frames; the other slots rest at their current t."""
+        slots = self.active(req.get('slots', []))
+        role = req.get('role')
+        n = max(2, min(24, int(req.get('frames', 8))))
+        size, seed = int(req.get('size', self.size)), int(req.get('seed', 11))
+        k = next((i for i, s in enumerate(slots) if s['role'] == role), None)
+        if k is None or not slots[k]['b']:
+            return dict(error='that slot needs a "to" concept and must be on')
+        frames = []
+        for i in range(n):
+            fr = [dict(s) for s in slots]
+            fr[k]['t'] = i / (n - 1)
+            frames.append(fr)
+        with self.lock:
+            t0 = time.time()
+            imgs = self.sl.paint_many(frames, size, seed)
+        d = os.path.join(self.runs, time.strftime('%Y%m%d-%H%M%S') + f'_slide_{role}')
+        os.makedirs(d, exist_ok=True)
+        for i, im in enumerate(imgs):
+            im.save(os.path.join(d, f'{i:02d}.jpg'), quality=92)
+        save_gif(imgs, os.path.join(d, 'slide.gif'))
+        dump(os.path.join(d, 'slide.json'), dict(slots=slots, role=role, frames=n, seed=seed, size=size,
+                                                  labels=[Slots.label(f) for f in frames]))
+        return dict(frames=[data_url(im) for im in imgs], labels=[Slots.label(f) for f in frames],
+                    gif=os.path.relpath(os.path.join(d, 'slide.gif'), HERE).replace(os.sep, '/'),
+                    seconds=round(time.time() - t0, 1))
+
+
+def handler(app):
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def send(self, body, ctype='application/json', code=200):
+            if isinstance(body, str):
+                body = body.encode()
+            self.send_response(code)
+            self.send_header('Content-Type', ctype)
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            path = self.path.split('?')[0]
+            if path in ('/', '/index.html'):
+                with open(os.path.join(HERE, 'static', 'index.html'), 'rb') as f:
+                    return self.send(f.read(), 'text/html; charset=utf-8')
+            if path == '/api/palette':
+                return self.send(json.dumps(dict(roles=ROLES, palette=PALETTE, size=app.size)))
+            if path.startswith('/runs/'):
+                full = os.path.normpath(os.path.join(HERE, path.lstrip('/')))
+                if full.startswith(os.path.join(HERE, 'runs')) and os.path.isfile(full):
+                    with open(full, 'rb') as f:
+                        return self.send(f.read(), 'image/gif' if full.endswith('.gif') else 'image/jpeg')
+            self.send('{}', code=404)
+
+        def do_POST(self):
+            n = int(self.headers.get('Content-Length', 0))
+            req = json.loads(self.rfile.read(n) or b'{}')
+            try:
+                if self.path == '/api/paint':
+                    return self.send(json.dumps(app.paint(req)))
+                if self.path == '/api/slide':
+                    return self.send(json.dumps(app.slide(req)))
+            except Exception as e:                      # noqa: BLE001  show it on the page, keep serving
+                import traceback
+                traceback.print_exc()
+                return self.send(json.dumps(dict(error=f'{type(e).__name__}: {e}')))
+            self.send('{}', code=404)
+    return H
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--tiny', action='store_true')
+    p.add_argument('--port', type=int, default=8044)
+    p.add_argument('--size', type=int, default=512)
+    p.add_argument('--no-browser', action='store_true')
+    a = p.parse_args(argv)
+    if a.tiny:
+        import tiny
+        br, size = tiny.bridge(), 64
+    else:
+        dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+        print(f'device: {dev}' + (f' ({torch.cuda.get_device_name(0)})' if dev == 'cuda' else '  <- no CUDA, very slow'))
+        br, size = bridge.load(dev), a.size
+    br.empty_tail()
+    sl = Slots(br, cache=os.path.join(HERE, 'cache', 'tiny_states.npz' if a.tiny else 'states.npz'))
+    app = Studio(sl, os.path.join(HERE, 'runs'), size)
+    srv = ThreadingHTTPServer(('127.0.0.1', a.port), handler(app))
+    url = f'http://127.0.0.1:{a.port}'
+    print(f'LooseQualia4 at {url}  (Ctrl+C to stop)')
+    if not a.no_browser:
+        webbrowser.open(url)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == '__main__':
+    main()

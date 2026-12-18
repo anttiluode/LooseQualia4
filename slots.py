@@ -1,0 +1,120 @@
+"""Several places to put a thought: a picture prompt with one slot per role, each holding a point in Qwen's space.
+
+LooseQualia3 wrote one spot over the last word of "a photograph of <spot>" after block 8. VisualPathAtlas then
+showed that adding an operation to a noun's state does not paint it: FLUX reads Qwen token by token, so a
+modifier needs a slot of its own. Here the carrier is
+
+    a photograph of the <light> <character> <place> <thing>
+
+with a placeholder token in each slot. After block 8 each placeholder is overwritten with the state of a
+concept, or with a blend of two concepts. The blocks after 8 and FLUX's three readers then see those states. No
+word is decoded, and each slot slides on its own while the others stay where they are.
+
+A concept's state is read once as the block-8 state of its last token in "a photograph of the <concept>". For a
+one-token word in the first slot this is exactly the state the word would have there (same tokens before it), so
+"slot = word" can be checked against the real sentence; check.py does that.
+"""
+import json
+import os
+
+import numpy as np
+
+PLACEHOLDER = 'thing'
+ROLES = ['light', 'character', 'place', 'thing']
+PALETTE = {
+    'light': ['golden', 'nighttime', 'foggy', 'neon', 'moonlit', 'sunlit', 'stormy', 'candlelit', 'twilight',
+              'misty', 'dawn', 'overcast'],
+    'character': ['ancient', 'abandoned', 'miniature', 'futuristic', 'overgrown', 'rusty', 'crystal', 'wooden',
+                  'haunted', 'gigantic', 'origami', 'clockwork', 'ruined', 'royal'],
+    'place': ['underwater', 'snowy', 'desert', 'floating', 'volcanic', 'jungle', 'arctic', 'flooded', 'lunar',
+              'coastal', 'alpine', 'subterranean'],
+    'thing': ['lighthouse', 'piano', 'castle', 'teapot', 'windmill', 'violin', 'bicycle', 'ship', 'temple',
+              'tree', 'train', 'owl', 'cathedral', 'clock', 'bridge', 'tower'],
+}
+
+
+def phrase_and_spans(n):
+    """'the thing thing ... thing' with n placeholders, and each placeholder's (start, end) in that phrase."""
+    words, spans, at = ['the'], [], 4
+    for _ in range(n):
+        words.append(PLACEHOLDER)
+        spans.append((at, at + len(PLACEHOLDER)))
+        at += len(PLACEHOLDER) + 1
+    return ' '.join(words), spans
+
+
+class Slots:
+    def __init__(self, br, cache=None):
+        self.br, self.cache = br, cache
+        self.block = br.read_blocks[0]          # block 8 on Qwen3-4B: the output FLUX reads first
+        self.states = {}
+        if cache and os.path.exists(cache):
+            z = np.load(cache)
+            self.states = {k: z[k] for k in z.files}
+        self._layout = {}
+        words = sorted({w for p in PALETTE.values() for w in p})
+        self.read(words)
+        self.mu = np.mean([self.states[w] for w in words], 0)
+
+    # ------------------------------------------------------------------ concepts
+    def clean(self, w):
+        return ' '.join(str(w).lower().strip().strip('.,;:!?"\'()[]').split()[:3])
+
+    def read(self, words):
+        """Block-8 state of each concept's last token in 'a photograph of the <concept>' (cached)."""
+        new = [w for w in {self.clean(w) for w in words} if w and w not in self.states]
+        for w in new:
+            self.states[w] = self.br.encode(f'the {w}', capture=[self.block])['cap'][self.block].astype(np.float32)
+        if new and self.cache:
+            os.makedirs(os.path.dirname(self.cache) or '.', exist_ok=True)
+            np.savez(self.cache, **self.states)
+        return [self.states[self.clean(w)] for w in words]
+
+    def blend(self, a, b, t):
+        """A point between two concepts: interpolate around the mean, keep the length a concept has."""
+        A, B = self.read([a, b])
+        ca, cb = A - self.mu, B - self.mu
+        v = (1 - t) * ca + t * cb
+        n = np.linalg.norm(v)
+        target = (1 - t) * np.linalg.norm(ca) + t * np.linalg.norm(cb)
+        return self.mu + v * (target / max(n, 1e-9))
+
+    # ------------------------------------------------------------------ the carrier
+    def layout(self, n):
+        if n not in self._layout:
+            phrase, spans = phrase_and_spans(n)
+            self._layout[n] = (phrase, self.br.positions(phrase, spans))
+        return self._layout[n]
+
+    def words(self, slots):
+        """slots: [dict(a=, b=, t=)] in role order (only the ones that are on). The read states FLUX gets."""
+        phrase, pos = self.layout(len(slots))
+        writes = [(self.block, p, self.blend(s['a'], s.get('b') or s['a'], float(s.get('t', 0)))) for p, s in zip(pos, slots)]
+        return self.br.encode(phrase, writes=writes)['words']
+
+    @staticmethod
+    def label(slots):
+        def one(s):
+            b, t = s.get('b') or s['a'], float(s.get('t', 0))
+            if b == s['a'] or t <= 0.02:
+                return s['a']
+            if t >= 0.98:
+                return b
+            return f"{s['a']}→{b} {t:.2f}"
+        return ' · '.join(one(s) for s in slots)
+
+    def paint_many(self, slot_lists, size, seed, steps=4):
+        """Encode every frame first (Qwen on the card), then paint them all (FLUX on the card): two swaps."""
+        words = [self.words(s) for s in slot_lists]
+        return [self.br.paint(w, size, seed, steps) for w in words]
+
+
+def save_gif(frames, path, hold=900, step=260, pingpong=True):
+    seq = list(frames) + (list(frames)[-2:0:-1] if pingpong and len(frames) > 2 else [])
+    dur = [hold if i in (0, len(frames) - 1) else step for i in range(len(seq))]
+    seq[0].save(path, save_all=True, append_images=seq[1:], duration=dur, loop=0)
+
+
+def dump(path, obj):
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, indent=1, default=float)

@@ -1,0 +1,116 @@
+# LooseQualia4
+
+**Four places to put a thought.** A picture prompt with one slot each for light, character, place and thing.
+Each slot holds a point in Qwen's space, written after block 8 instead of a word. Each slot can rest on a concept,
+or slide toward another one while the others stay where they are.
+
+```
+a photograph of the <light> <character> <place> <thing>
+                     golden   ancient    coastal  lighthouse
+                       ↓
+                     moonlit  (sliding, the rest stays)
+```
+
+> **Status: not yet run on Qwen.** Both programs run end to end on random tiny models and the tests pass. That
+> checks the plumbing only. Run `check.py` first: it says whether the slots work on the real model.
+
+## Why
+
+- **[LooseQualia3](https://github.com/anttiluode/LooseQualia3)** painted one spot: any vector written over the
+  last word of "a photograph of <spot>" after block 8. FLUX painted it although no word was ever chosen.
+- **[PaintBySlidingConcepts](https://github.com/anttiluode/PaintBySlidingConcepts)** found what makes that
+  beautiful: rest in one concept, then slide in one move to the next. Carrying the old vector along gave the same
+  pictures again and again.
+- **[VisualPathAtlas](https://github.com/anttiluode/VisualPathAtlas)** tried to put a modifier *into* the noun's
+  state. It added "ancient" to "lighthouse" inside Qwen, at every block. The words moved the picture 0.02–0.13;
+  the edit moved it ≤ 0.007. Even the exact change written into the noun's slot failed. FLUX seems to read Qwen
+  token by token: in "an ancient lighthouse", the word "ancient" has its own slot.
+- **[SemanticControlKnob](https://github.com/anttiluode/SemanticControlKnob)** had shown the same thing in text.
+  Who did what lived in the differences between separate token vectors. Collapsing them into one note broke it
+  (0.98 → 0.52).
+
+So here every part of the thought gets its own address.
+
+## How it works
+
+The carrier is `a photograph of the thing thing thing thing`, with one placeholder per slot that is on. Slots
+come before the thing because Qwen reads left to right: the thing's slot can see the others, not the other way
+round.
+
+- **Writing a slot.** After block 8, each placeholder's state is replaced by a concept's state. Blocks 9–35 and
+  FLUX's three readers (after blocks 8, 17, 26) see it.
+- **Reading a concept's state.** It is the block-8 state of the concept's last token in "a photograph of the
+  <concept>", read once and cached. Any word or short phrase works.
+- **Exactness.** For a one-token word in the first slot this is exactly the state the word has there. A test
+  checks that every reader sees the same at that slot as in the real sentence. The noun's slot still differs,
+  because it saw the placeholder in blocks 0–8.
+- **Between two concepts.** The slot is interpolated around the mean concept and kept at concept length, as in
+  LooseQualia3, so a blend is not a shorter, weaker vector.
+- **The rest.** Every slot after the words is sealed with the empty prompt's states, as in LooseQualia3.
+
+## 1. Check first
+
+```
+python3.13 -m pip install -r requirements.txt
+python3.13 check.py        # about 370 pictures; my guess 15 min on an RTX 3060
+```
+
+The prompt is "a photograph of the <mod> <thing>" against "the thing <thing>", for 6 modifiers × 5 things:
+
+| row | what it asks |
+|---|---|
+| words | the real sentence |
+| **mod row** | the placeholder sentence, with FLUX's three reads of the modifier's slot copied in from the real one. Is the modifier's own slot enough? |
+| **noun rows** | the same, with the noun's slots copied instead. Is the noun's state, which has seen the modifier, enough? (VisualPathAtlas says no.) |
+| only 8 / 17 / 26 | the modifier's slot in one reader only |
+| write @2 / 8 / 17 | inside Qwen, the modifier's exact state written over the placeholder after that block |
+| **both slots** | LooseQualia4 as used: modifier and thing both written after block 8 |
+| random @8 | a word-space vector of the same length in the modifier's slot; sets each modifier's hit bar |
+
+Copying rows is only possible when the modifier is one token, like the placeholder. The report lists which are.
+
+Grading is SigLIP, as in VisualPathAtlas. **d** is the shift toward "the <mod> <thing>" and away from
+"the <thing>", beyond the placeholder picture on the same seed. A **hit** needs d above the 95th percentile of
+the random writes, with the thing still recognised.
+
+Two slides (ancient → underwater, golden → snowy, on lighthouse and piano) check that a slot moves the picture
+steadily from one concept to the other. They are saved as GIFs.
+
+It writes `runs/<time>_check/` with `check.html`, `report.txt` and `results.json`.
+
+**How to read it:**
+- If **mod row** and **write @8** come close to **words**, the slots work.
+- If **both slots** works too, LooseQualia4 paints what it is told.
+- If only **words** works, the operation is spread over more than one slot.
+
+## 2. Paint
+
+```
+python3.13 loose4.py        # opens http://127.0.0.1:8044
+```
+
+- **Four slot cards.** Each has a concept, a destination and a slider between them. Turn slots on and off. Any
+  word or short phrase works; the palettes only suggest.
+- **Slide ▶** moves one slot from its concept to its destination in N frames (8 by default) with the same seed,
+  while the others rest. The frames crossfade on the stage, and the GIF and frames are saved in
+  `runs/<time>_slide_<slot>/`.
+- **Wander** picks a slot, gives it a new destination from its palette, slides it and goes on. It slides one slot
+  at a time, never all of them, so the picture never repeats itself the way a whole-vector trip did.
+- Frames are encoded first, with Qwen on the card, then all painted, with FLUX on the card: two swaps per slide.
+
+## Ledger
+
+- ✓ The plumbing works on tiny models:
+  - a one-token word written into the first slot reads exactly like the word in all three readers
+  - slots are separate addresses: changing one leaves the earlier ones untouched
+  - a blend's ends are the concepts and it keeps concept length
+  - copying every row back gives the real sentence
+- ○ Not run on Qwen3-4B + FLUX yet: no claim that the slots paint until `check.py` says so.
+- ○ The concept-state reading puts each concept just after "the". In later slots the context differs from the
+  real sentence. check.py measures how much that costs (both slots vs words).
+- ○ SigLIP is the only judge in `check.py`, so look at the pictures as well.
+
+Tests: `python3.13 -m unittest -v test_loose4` (about 15 s, no downloads).
+
+Lineage: LooseQualia → LooseQualia2 → LooseQualia3 → PaintBySlidingConcepts → VisualPathAtlas → LooseQualia4.
+Part of the [Genealogy](https://github.com/anttiluode/Genealogy).
