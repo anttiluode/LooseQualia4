@@ -1,0 +1,75 @@
+{
+ "slots": [
+  {
+   "role": "light",
+   "a": "golden",
+   "b": "moonlit",
+   "t": 0.0
+  },
+  {
+   "role": "character",
+   "a": "ruined",
+   "b": null,
+   "t": 0.0
+  },
+  {
+   "role": "place",
+   "a": "flooded",
+   "b": "volcanic",
+   "t": 0.0
+  },
+  {
+   "role": "thing",
+   "a": "train",
+   "b": null,
+   "t": 0.0
+  }
+ ],
+ "role": "place",
+ "frames": 12,
+ "seed": 11,
+ "size": 512,
+ "even": true,
+ "t": [
+  0.0,
+  0.25,
+  0.265625,
+  0.28125,
+  0.3125,
+  0.375,
+  0.40625,
+  0.4375,
+  0.46875,
+  0.5,
+  0.75,
+  1.0
+ ],
+ "steps": [
+  0.060436099767684937,
+  0.11771117150783539,
+  0.1319892704486847,
+  0.05081358924508095,
+  0.06584244221448898,
+  0.05370001494884491,
+  0.07001279294490814,
+  0.10297975689172745,
+  0.045215196907520294,
+  0.09691514074802399,
+  0.037516169250011444
+ ],
+ "biggest_step_share": 0.15842546764445348,
+ "labels": [
+  "golden \u00b7 ruined \u00b7 flooded \u00b7 train",
+  "golden \u00b7 ruined \u00b7 flooded\u2192volcanic 0.25 \u00b7 train",
+  "golden \u00b7 ruined \u00b7 flooded\u2192volcanic 0.27 \u00b7 train",
+  "golden \u00b7 ruined \u00b7 flooded\u2192volcanic 0.28 \u00b7 train",
+  "golden \u00b7 ruined \u00b7 flooded\u2192volcanic 0.31 \u00b7 train",
+  "golden \u00b7 ruined \u00b7 flooded\u2192volcanic 0.38 \u00b7 train",
+  "golden \u00b7 ruined \u00b7 flooded\u2192volcanic 0.41 \u00b7 train",
+  "golden \u00b7 ruined \u00b7 flooded\u2192volcanic 0.44 \u00b7 train",
+  "golden \u00b7 ruined \u00b7 flooded\u2192volcanic 0.47 \u00b7 train",
+  "golden \u00b7 ruined \u00b7 flooded\u2192volcanic 0.50 \u00b7 train",
+  "golden \u00b7 ruined \u00b7 flooded\u2192volcanic 0.75 \u00b7 train",
+  "golden \u00b7 ruined \u00b7 volcanic \u00b7 train"
+ ]
+}

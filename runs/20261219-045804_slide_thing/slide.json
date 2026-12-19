@@ -1,0 +1,42 @@
+{
+ "slots": [
+  {
+   "role": "light",
+   "a": "golden",
+   "b": "moonlit",
+   "t": 0.0
+  },
+  {
+   "role": "character",
+   "a": "ancient",
+   "b": "overgrown",
+   "t": 0.0
+  },
+  {
+   "role": "place",
+   "a": "coastal",
+   "b": "underwater",
+   "t": 0.0
+  },
+  {
+   "role": "thing",
+   "a": "cathedral",
+   "b": "bicycle",
+   "t": 0.0
+  }
+ ],
+ "role": "thing",
+ "frames": 8,
+ "seed": 11,
+ "size": 512,
+ "labels": [
+  "golden \u00b7 ancient \u00b7 coastal \u00b7 cathedral",
+  "golden \u00b7 ancient \u00b7 coastal \u00b7 cathedral\u2192bicycle 0.14",
+  "golden \u00b7 ancient \u00b7 coastal \u00b7 cathedral\u2192bicycle 0.29",
+  "golden \u00b7 ancient \u00b7 coastal \u00b7 cathedral\u2192bicycle 0.43",
+  "golden \u00b7 ancient \u00b7 coastal \u00b7 cathedral\u2192bicycle 0.57",
+  "golden \u00b7 ancient \u00b7 coastal \u00b7 cathedral\u2192bicycle 0.71",
+  "golden \u00b7 ancient \u00b7 coastal \u00b7 cathedral\u2192bicycle 0.86",
+  "golden \u00b7 ancient \u00b7 coastal \u00b7 bicycle"
+ ]
+}

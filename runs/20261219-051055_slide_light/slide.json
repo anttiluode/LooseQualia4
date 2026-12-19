@@ -1,0 +1,75 @@
+{
+ "slots": [
+  {
+   "role": "light",
+   "a": "golden",
+   "b": "stormy",
+   "t": 0.0
+  },
+  {
+   "role": "character",
+   "a": "ruined",
+   "b": null,
+   "t": 0.0
+  },
+  {
+   "role": "place",
+   "a": "volcanic",
+   "b": null,
+   "t": 0.0
+  },
+  {
+   "role": "thing",
+   "a": "train",
+   "b": null,
+   "t": 0.0
+  }
+ ],
+ "role": "light",
+ "frames": 12,
+ "seed": 11,
+ "size": 512,
+ "even": true,
+ "t": [
+  0.0,
+  0.25,
+  0.375,
+  0.5,
+  0.53125,
+  0.5625,
+  0.59375,
+  0.625,
+  0.65625,
+  0.6875,
+  0.75,
+  1.0
+ ],
+ "steps": [
+  0.02113998867571354,
+  0.02855023182928562,
+  0.06684977561235428,
+  0.04682138189673424,
+  0.06786974519491196,
+  0.07313566654920578,
+  0.061549827456474304,
+  0.05976448953151703,
+  0.04987290874123573,
+  0.034992851316928864,
+  0.03206897899508476
+ ],
+ "biggest_step_share": 0.13478350681310022,
+ "labels": [
+  "golden \u00b7 ruined \u00b7 volcanic \u00b7 train",
+  "golden\u2192stormy 0.25 \u00b7 ruined \u00b7 volcanic \u00b7 train",
+  "golden\u2192stormy 0.38 \u00b7 ruined \u00b7 volcanic \u00b7 train",
+  "golden\u2192stormy 0.50 \u00b7 ruined \u00b7 volcanic \u00b7 train",
+  "golden\u2192stormy 0.53 \u00b7 ruined \u00b7 volcanic \u00b7 train",
+  "golden\u2192stormy 0.56 \u00b7 ruined \u00b7 volcanic \u00b7 train",
+  "golden\u2192stormy 0.59 \u00b7 ruined \u00b7 volcanic \u00b7 train",
+  "golden\u2192stormy 0.62 \u00b7 ruined \u00b7 volcanic \u00b7 train",
+  "golden\u2192stormy 0.66 \u00b7 ruined \u00b7 volcanic \u00b7 train",
+  "golden\u2192stormy 0.69 \u00b7 ruined \u00b7 volcanic \u00b7 train",
+  "golden\u2192stormy 0.75 \u00b7 ruined \u00b7 volcanic \u00b7 train",
+  "stormy \u00b7 ruined \u00b7 volcanic \u00b7 train"
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "slots": [
+  {
+   "role": "light",
+   "a": "misty",
+   "b": null,
+   "t": 0.0
+  },
+  {
+   "role": "character",
+   "a": "ruined",
+   "b": null,
+   "t": 0.0
+  },
+  {
+   "role": "place",
+   "a": "lunar",
+   "b": "volcanic",
+   "t": 0.0
+  },
+  {
+   "role": "thing",
+   "a": "train",
+   "b": null,
+   "t": 0.0
+  }
+ ],
+ "role": "place",
+ "frames": 12,
+ "seed": 11,
+ "size": 512,
+ "even": true,
+ "t": [
+  0.0,
+  0.25,
+  0.375,
+  0.40625,
+  0.4375,
+  0.5,
+  0.5625,
+  0.625,
+  0.75,
+  0.875,
+  0.9375,
+  1.0
+ ],
+ "steps": [
+  0.010952393524348736,
+  0.023712383583188057,
+  0.009465634822845459,
+  0.01692807488143444,
+  0.022363634780049324,
+  0.017745068296790123,
+  0.017536140978336334,
+  0.01926303282380104,
+  0.022787734866142273,
+  0.013749177567660809,
+  0.01633603870868683
+ ],
+ "biggest_step_share": 0.12425313727364361,
+ "labels": [
+  "misty \u00b7 ruined \u00b7 lunar \u00b7 train",
+  "misty \u00b7 ruined \u00b7 lunar\u2192volcanic 0.25 \u00b7 train",
+  "misty \u00b7 ruined \u00b7 lunar\u2192volcanic 0.38 \u00b7 train",
+  "misty \u00b7 ruined \u00b7 lunar\u2192volcanic 0.41 \u00b7 train",
+  "misty \u00b7 ruined \u00b7 lunar\u2192volcanic 0.44 \u00b7 train",
+  "misty \u00b7 ruined \u00b7 lunar\u2192volcanic 0.50 \u00b7 train",
+  "misty \u00b7 ruined \u00b7 lunar\u2192volcanic 0.56 \u00b7 train",
+  "misty \u00b7 ruined \u00b7 lunar\u2192volcanic 0.62 \u00b7 train",
+  "misty \u00b7 ruined \u00b7 lunar\u2192volcanic 0.75 \u00b7 train",
+  "misty \u00b7 ruined \u00b7 lunar\u2192volcanic 0.88 \u00b7 train",
+  "misty \u00b7 ruined \u00b7 lunar\u2192volcanic 0.94 \u00b7 train",
+  "misty \u00b7 ruined \u00b7 volcanic \u00b7 train"
+ ]
+}

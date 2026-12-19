@@ -1,0 +1,75 @@
+{
+ "slots": [
+  {
+   "role": "light",
+   "a": "golden",
+   "b": "moonlit",
+   "t": 0.0
+  },
+  {
+   "role": "character",
+   "a": "ancient",
+   "b": "overgrown",
+   "t": 0.0
+  },
+  {
+   "role": "place",
+   "a": "coastal",
+   "b": "flooded",
+   "t": 0.0
+  },
+  {
+   "role": "thing",
+   "a": "train",
+   "b": null,
+   "t": 0.0
+  }
+ ],
+ "role": "place",
+ "frames": 12,
+ "seed": 11,
+ "size": 512,
+ "even": true,
+ "t": [
+  0.0,
+  0.25,
+  0.5,
+  0.515625,
+  0.53125,
+  0.5625,
+  0.578125,
+  0.59375,
+  0.609375,
+  0.625,
+  0.75,
+  1.0
+ ],
+ "steps": [
+  0.05660006031394005,
+  0.09578341245651245,
+  0.11306055635213852,
+  0.04685301333665848,
+  0.051044363528490067,
+  0.11172186583280563,
+  0.06889921426773071,
+  0.10612063854932785,
+  0.0418049581348896,
+  0.09552143514156342,
+  0.062418725341558456
+ ],
+ "biggest_step_share": 0.1330393020582768,
+ "labels": [
+  "golden \u00b7 ancient \u00b7 coastal \u00b7 train",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.25 \u00b7 train",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.50 \u00b7 train",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.52 \u00b7 train",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.53 \u00b7 train",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.56 \u00b7 train",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.58 \u00b7 train",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.59 \u00b7 train",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.61 \u00b7 train",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.62 \u00b7 train",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.75 \u00b7 train",
+  "golden \u00b7 ancient \u00b7 flooded \u00b7 train"
+ ]
+}
