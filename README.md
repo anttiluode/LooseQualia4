@@ -46,7 +46,7 @@ What the frames show (my reading of the sheet, plus mean pixel change per step o
 the same words, or for which reader carries a modifier. The pictures say the slots paint; only the check says
 how faithfully.
 
-**Built from this: even steps** (on by default; not yet run on the 3060). A slide first paints 5 evenly spaced
+**Built from this: even steps** (on by default). A slide first paints 5 evenly spaced
 frames and measures how much the picture changes between each pair of neighbours. It then keeps painting the middle
 of the gaps that changed most until it has the requested frames (12 by default). Every frame painted goes into the
 GIF, so nothing is wasted.
@@ -54,6 +54,12 @@ GIF, so nothing is wasted.
 On a synthetic picture that jumps around t = 0.55 like golden → stormy, the biggest step falls from 47% of the
 total change with uniform frames to 18%, and 7 of the 12 frames land inside the jump. Each slide's `slide.json`
 now records its t values, step changes and biggest-step share, so the real slides can be checked the same way.
+
+**On the 3060 (7 slides, 19 Dec 05:03–05:14, 12 frames):** the biggest step was 12–16% of the total change, against
+24–51% for yesterday's evenly spaced slides. Those had 8 frames, so part of the gap is the frame count; perfectly
+even would be 9%. The frames went where the picture changed. For coastal → flooded, 7 of 12 sit between
+t = 0.50 and 0.62; for ancient → ruined they crowd early (0.12–0.50). Since then the GIFs also crossfade, with a
+shared palette.
 
 ## Why
 
