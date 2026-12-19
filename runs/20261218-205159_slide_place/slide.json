@@ -1,0 +1,36 @@
+{
+ "slots": [
+  {
+   "role": "light",
+   "a": "stormy",
+   "b": null,
+   "t": 0.0
+  },
+  {
+   "role": "place",
+   "a": "coastal",
+   "b": "desert",
+   "t": 0.0
+  },
+  {
+   "role": "thing",
+   "a": "lighthouse",
+   "b": "skyscraper",
+   "t": 0.0
+  }
+ ],
+ "role": "place",
+ "frames": 8,
+ "seed": 11,
+ "size": 512,
+ "labels": [
+  "stormy \u00b7 coastal \u00b7 lighthouse",
+  "stormy \u00b7 coastal\u2192desert 0.14 \u00b7 lighthouse",
+  "stormy \u00b7 coastal\u2192desert 0.29 \u00b7 lighthouse",
+  "stormy \u00b7 coastal\u2192desert 0.43 \u00b7 lighthouse",
+  "stormy \u00b7 coastal\u2192desert 0.57 \u00b7 lighthouse",
+  "stormy \u00b7 coastal\u2192desert 0.71 \u00b7 lighthouse",
+  "stormy \u00b7 coastal\u2192desert 0.86 \u00b7 lighthouse",
+  "stormy \u00b7 desert \u00b7 lighthouse"
+ ]
+}

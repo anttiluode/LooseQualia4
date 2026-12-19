@@ -1,0 +1,42 @@
+{
+ "slots": [
+  {
+   "role": "light",
+   "a": "candlelit",
+   "b": "foggy",
+   "t": 0.0
+  },
+  {
+   "role": "character",
+   "a": "sixties",
+   "b": null,
+   "t": 0.0
+  },
+  {
+   "role": "place",
+   "a": "moon",
+   "b": null,
+   "t": 0.0
+  },
+  {
+   "role": "thing",
+   "a": "sunrise",
+   "b": null,
+   "t": 0.0
+  }
+ ],
+ "role": "light",
+ "frames": 8,
+ "seed": 11,
+ "size": 512,
+ "labels": [
+  "candlelit \u00b7 sixties \u00b7 moon \u00b7 sunrise",
+  "candlelit\u2192foggy 0.14 \u00b7 sixties \u00b7 moon \u00b7 sunrise",
+  "candlelit\u2192foggy 0.29 \u00b7 sixties \u00b7 moon \u00b7 sunrise",
+  "candlelit\u2192foggy 0.43 \u00b7 sixties \u00b7 moon \u00b7 sunrise",
+  "candlelit\u2192foggy 0.57 \u00b7 sixties \u00b7 moon \u00b7 sunrise",
+  "candlelit\u2192foggy 0.71 \u00b7 sixties \u00b7 moon \u00b7 sunrise",
+  "candlelit\u2192foggy 0.86 \u00b7 sixties \u00b7 moon \u00b7 sunrise",
+  "foggy \u00b7 sixties \u00b7 moon \u00b7 sunrise"
+ ]
+}

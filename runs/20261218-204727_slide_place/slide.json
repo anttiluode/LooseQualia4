@@ -1,0 +1,42 @@
+{
+ "slots": [
+  {
+   "role": "light",
+   "a": "golden",
+   "b": "moonlit",
+   "t": 0.0
+  },
+  {
+   "role": "character",
+   "a": "ancient",
+   "b": "overgrown",
+   "t": 0.0
+  },
+  {
+   "role": "place",
+   "a": "coastal",
+   "b": "flooded",
+   "t": 0.0
+  },
+  {
+   "role": "thing",
+   "a": "lighthouse",
+   "b": "windmill",
+   "t": 0.0
+  }
+ ],
+ "role": "place",
+ "frames": 8,
+ "seed": 11,
+ "size": 512,
+ "labels": [
+  "golden \u00b7 ancient \u00b7 coastal \u00b7 lighthouse",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.14 \u00b7 lighthouse",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.29 \u00b7 lighthouse",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.43 \u00b7 lighthouse",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.57 \u00b7 lighthouse",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.71 \u00b7 lighthouse",
+  "golden \u00b7 ancient \u00b7 coastal\u2192flooded 0.86 \u00b7 lighthouse",
+  "golden \u00b7 ancient \u00b7 flooded \u00b7 lighthouse"
+ ]
+}

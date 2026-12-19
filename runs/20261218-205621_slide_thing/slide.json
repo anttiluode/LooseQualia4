@@ -1,0 +1,36 @@
+{
+ "slots": [
+  {
+   "role": "light",
+   "a": "candlelit",
+   "b": null,
+   "t": 0.0
+  },
+  {
+   "role": "place",
+   "a": "volcanic",
+   "b": null,
+   "t": 0.0
+  },
+  {
+   "role": "thing",
+   "a": "candle",
+   "b": "sunrise",
+   "t": 0.0
+  }
+ ],
+ "role": "thing",
+ "frames": 8,
+ "seed": 11,
+ "size": 512,
+ "labels": [
+  "candlelit \u00b7 volcanic \u00b7 candle",
+  "candlelit \u00b7 volcanic \u00b7 candle\u2192sunrise 0.14",
+  "candlelit \u00b7 volcanic \u00b7 candle\u2192sunrise 0.29",
+  "candlelit \u00b7 volcanic \u00b7 candle\u2192sunrise 0.43",
+  "candlelit \u00b7 volcanic \u00b7 candle\u2192sunrise 0.57",
+  "candlelit \u00b7 volcanic \u00b7 candle\u2192sunrise 0.71",
+  "candlelit \u00b7 volcanic \u00b7 candle\u2192sunrise 0.86",
+  "candlelit \u00b7 volcanic \u00b7 sunrise"
+ ]
+}

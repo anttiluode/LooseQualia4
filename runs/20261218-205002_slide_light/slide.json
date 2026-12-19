@@ -1,0 +1,42 @@
+{
+ "slots": [
+  {
+   "role": "light",
+   "a": "golden",
+   "b": "stormy",
+   "t": 0.0
+  },
+  {
+   "role": "character",
+   "a": "futuristic",
+   "b": null,
+   "t": 0.0
+  },
+  {
+   "role": "place",
+   "a": "coastal",
+   "b": null,
+   "t": 0.0
+  },
+  {
+   "role": "thing",
+   "a": "lighthouse",
+   "b": "windmill",
+   "t": 0.0
+  }
+ ],
+ "role": "light",
+ "frames": 8,
+ "seed": 11,
+ "size": 512,
+ "labels": [
+  "golden \u00b7 futuristic \u00b7 coastal \u00b7 lighthouse",
+  "golden\u2192stormy 0.14 \u00b7 futuristic \u00b7 coastal \u00b7 lighthouse",
+  "golden\u2192stormy 0.29 \u00b7 futuristic \u00b7 coastal \u00b7 lighthouse",
+  "golden\u2192stormy 0.43 \u00b7 futuristic \u00b7 coastal \u00b7 lighthouse",
+  "golden\u2192stormy 0.57 \u00b7 futuristic \u00b7 coastal \u00b7 lighthouse",
+  "golden\u2192stormy 0.71 \u00b7 futuristic \u00b7 coastal \u00b7 lighthouse",
+  "golden\u2192stormy 0.86 \u00b7 futuristic \u00b7 coastal \u00b7 lighthouse",
+  "stormy \u00b7 futuristic \u00b7 coastal \u00b7 lighthouse"
+ ]
+}
