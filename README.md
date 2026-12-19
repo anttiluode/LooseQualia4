@@ -134,7 +134,9 @@ python3.13 loose4.py        # opens http://127.0.0.1:8044
   word or short phrase works; the palettes only suggest.
 - **Slide ▶** moves one slot from its concept to its destination in N frames (12 by default) with the same seed,
   while the others rest. With **even steps** the frames crowd into the part of the slide where the picture
-  changes and thin out where it doesn't. The frames crossfade on the stage, and the GIF and frames are saved in
+  changes and thin out where it doesn't. Frames crossfade on the stage, each fade lasting as long as the frame.
+  The GIF has 4 blended frames between each pair of painted ones and one colour palette shared by all frames, so
+  colours don't shimmer. The frames crossfade on the stage, and the GIF and frames are saved in
   `runs/<time>_slide_<slot>/`.
 - **Wander** picks a slot, gives it a new destination from its palette, slides it and goes on. It slides one slot
   at a time, never all of them, so the picture never repeats itself the way a whole-vector trip did.

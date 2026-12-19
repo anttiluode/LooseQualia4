@@ -144,10 +144,32 @@ def even_slide(sl, frame_at, n, size, seed, start=5, per_round=3, log=None):
     return order, [imgs[t] for t in order], steps
 
 
-def save_gif(frames, path, hold=900, step=260, pingpong=True):
-    seq = list(frames) + (list(frames)[-2:0:-1] if pingpong and len(frames) > 2 else [])
-    dur = [hold if i in (0, len(frames) - 1) else step for i in range(len(seq))]
-    seq[0].save(path, save_all=True, append_images=seq[1:], duration=dur, loop=0)
+def save_gif(frames, path, fade=4, step=70, hold=900, pingpong=True):
+    """A GIF that glides: `fade` blended frames between each pair of painted ones, and one shared palette.
+
+    GIFs have 256 colours per frame; giving every frame its own palette makes colours shimmer from frame to frame,
+    so the palette is built once from all the painted frames and used for every frame.
+    """
+    from PIL import Image
+    frames = [f.convert('RGB') for f in frames]
+    seq = frames + (frames[-2:0:-1] + [frames[0]] if pingpong and len(frames) > 2 else [])
+    out, dur = [], []
+    for k, (a, b) in enumerate(zip(seq, seq[1:])):
+        out.append(a)
+        dur.append(hold if a is frames[0] or a is frames[-1] else step)
+        for i in range(1, fade + 1):
+            out.append(Image.blend(a, b, i / (fade + 1)))
+            dur.append(step)
+    if not pingpong or len(frames) <= 2:
+        out.append(seq[-1])
+        dur.append(hold)
+    w, h = frames[0].size
+    mosaic = Image.new('RGB', (w * min(4, len(frames)), h))
+    for i, f in enumerate(frames[:: max(1, len(frames) // 4)][:4]):
+        mosaic.paste(f, (i * w, 0))
+    pal = mosaic.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+    q = [f.quantize(palette=pal, dither=Image.Dither.FLOYDSTEINBERG) for f in out]
+    q[0].save(path, save_all=True, append_images=q[1:], duration=dur, loop=0, optimize=False, disposal=1)
 
 
 def dump(path, obj):
