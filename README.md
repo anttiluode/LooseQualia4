@@ -13,8 +13,42 @@ a photograph of the <light> <character> <place> <thing>
                      moonlit  (sliding, the rest stays)
 ```
 
-> **Status: not yet run on Qwen.** Both programs run end to end on random tiny models and the tests pass. That
-> checks the plumbing only. Run `check.py` first: it says whether the slots work on the real model.
+## First results: 13 slides from the painter (RTX 3060, 512 px, seed 11, 18 Dec 20:47–20:58)
+
+![all 13 slides, every frame](runs/slides_20261218.jpg)
+
+**The slots work. One slot changes its own part of the picture, and the rest of the scene stays.**
+
+| slot that slid | what the picture did |
+|---|---|
+| light: golden → stormy | the whole sky turned to storm; same lighthouse, same rocks |
+| light: stormy → candlelit | night, with the lighthouse lit warm |
+| character: ancient → futuristic | the lighthouse's base turned into a swept modern shape; sea and sky unchanged |
+| character: futuristic → haunted | dusk, a lit lighthouse on dark rocks |
+| place: coastal → desert → volcanic | the ground under the same lighthouse went from sea to sand to black rock |
+| thing: lighthouse → skyscraper | the stormy desert stayed; a glass tower grew in its place |
+| thing: lighthouse → candle → sunrise | with "candlelit · volcanic" fixed: lighthouse, then a candle, then an erupting volcano at dawn |
+
+What the frames show (my reading of the sheet, plus mean pixel change per step on 128 px copies):
+
+- **Each slide starts and ends on its concept.** The same seed keeps the composition between frames.
+- **The change comes in a burst in the middle,** not evenly. The largest of the 7 steps is 24–51% of a slide's
+  total change: golden → stormy flips in two steps (51%), lighthouse → skyscraper is the most even (24%). The
+  first two and last two steps barely move. This is the same "experience comes in bursts" pattern seen along
+  LooseQualia walks.
+- **Weak slides:** gigantic (the lighthouse barely grew), coastal → flooded (a small house appears), and
+  candlelit → foggy when the thing was "sunrise" and the place "moon": the full moon dominated and fog barely
+  showed (total change 0.067, the smallest).
+- **Slots interact.** "candlelit · volcanic · sunrise" painted a volcano, not a sunrise: the place slot can take
+  over the subject.
+
+**Not measured yet:** `check.py` hasn't been run. So there is no number yet for how a slot compares with saying
+the same words, or for which reader carries a modifier. The pictures say the slots paint; only the check says
+how faithfully.
+
+Next, from these runs: **equal-change frames**. Space a slide's frames so each step changes the picture by the
+same amount, with more frames inside the burst and fewer at the flat ends. That would make GIFs that glide
+instead of jump.
 
 ## Why
 
@@ -107,7 +141,8 @@ python3.13 loose4.py        # opens http://127.0.0.1:8044
   - slots are separate addresses: changing one leaves the earlier ones untouched
   - a blend's ends are the concepts and it keeps concept length
   - copying every row back gives the real sentence
-- ○ Not run on Qwen3-4B + FLUX yet: no claim that the slots paint until `check.py` says so.
+- ✓ On Qwen3-4B + FLUX the slots paint, and one slot changes its part while the scene stays (13 slides above).
+- ○ `check.py` not run yet: no measured comparison with saying the words.
 - ○ The concept-state reading puts each concept just after "the". In later slots the context differs from the
   real sentence. check.py measures how much that costs (both slots vs words).
 - ○ SigLIP is the only judge in `check.py`, so look at the pictures as well.
