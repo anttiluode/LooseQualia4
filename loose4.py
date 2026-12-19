@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import torch
 
 import bridge
-from slots import PALETTE, ROLES, Slots, save_gif, dump
+from slots import PALETTE, ROLES, Slots, change, dump, even_slide, save_gif
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -63,28 +63,38 @@ class Studio:
         """One slot from its 'a' to its 'b' in n frames; the other slots rest at their current t."""
         slots = self.active(req.get('slots', []))
         role = req.get('role')
-        n = max(2, min(24, int(req.get('frames', 8))))
+        n = max(2, min(32, int(req.get('frames', 12))))
         size, seed = int(req.get('size', self.size)), int(req.get('seed', 11))
         k = next((i for i, s in enumerate(slots) if s['role'] == role), None)
         if k is None or not slots[k]['b']:
             return dict(error='that slot needs a "to" concept and must be on')
-        frames = []
-        for i in range(n):
+        even = bool(req.get('even', True)) and n >= 5
+
+        def frame_at(t):
             fr = [dict(s) for s in slots]
-            fr[k]['t'] = i / (n - 1)
-            frames.append(fr)
+            fr[k]['t'] = float(t)
+            return fr
         with self.lock:
             t0 = time.time()
-            imgs = self.sl.paint_many(frames, size, seed)
+            if even:
+                ts, imgs, steps = even_slide(self.sl, frame_at, n, size, seed)
+            else:
+                ts = [i / (n - 1) for i in range(n)]
+                imgs = self.sl.paint_many([frame_at(t) for t in ts], size, seed)
+                steps = [change(a, b) for a, b in zip(imgs, imgs[1:])]
+        frames = [frame_at(t) for t in ts]
+        evenness = max(steps) / max(sum(steps), 1e-9)
         d = os.path.join(self.runs, time.strftime('%Y%m%d-%H%M%S') + f'_slide_{role}')
         os.makedirs(d, exist_ok=True)
         for i, im in enumerate(imgs):
             im.save(os.path.join(d, f'{i:02d}.jpg'), quality=92)
         save_gif(imgs, os.path.join(d, 'slide.gif'))
-        dump(os.path.join(d, 'slide.json'), dict(slots=slots, role=role, frames=n, seed=seed, size=size,
+        dump(os.path.join(d, 'slide.json'), dict(slots=slots, role=role, frames=len(imgs), seed=seed, size=size,
+                                                  even=even, t=ts, steps=steps, biggest_step_share=evenness,
                                                   labels=[Slots.label(f) for f in frames]))
         return dict(frames=[data_url(im) for im in imgs], labels=[Slots.label(f) for f in frames],
                     gif=os.path.relpath(os.path.join(d, 'slide.gif'), HERE).replace(os.sep, '/'),
+                    t=[round(t, 3) for t in ts], biggest_step_share=round(evenness, 2), even=even,
                     seconds=round(time.time() - t0, 1))
 
 

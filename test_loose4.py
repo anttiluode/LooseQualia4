@@ -57,6 +57,27 @@ class SlotsTest(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(d, runs[0], 'slide.gif')))
 
 
+class EvenSlideTest(unittest.TestCase):
+    def test_frames_crowd_into_the_burst(self):
+        """A fake painter whose picture jumps around t = 0.55 (like golden -> stormy): even spacing puts the frames
+        there and leaves the flat ends sparse, so no single step carries most of the change."""
+        from PIL import Image
+        from slots import change, even_slide
+
+        class Fake:
+            def paint_many(self, frames, size, seed):
+                return [Image.new('RGB', (32, 32), (int(255 / (1 + np.exp(-30 * (f - 0.55)))),) * 3) for f in frames]
+        uni = [i / 11 for i in range(12)]
+        ims = Fake().paint_many(uni, 32, 0)
+        u = [change(a, b) for a, b in zip(ims, ims[1:])]
+        ts, imgs, steps = even_slide(Fake(), lambda t: t, 12, 32, 0)
+        self.assertEqual(len(imgs), 12)
+        self.assertEqual(ts, sorted(ts))
+        self.assertLess(max(steps) / sum(steps), 0.6 * max(u) / sum(u))
+        inside = sum(0.4 <= t <= 0.7 for t in ts)
+        self.assertGreater(inside, sum(0.4 <= t <= 0.7 for t in uni))
+
+
 class CheckTest(unittest.TestCase):
     def test_check_runs_and_copying_every_row_back_gives_the_words(self):
         with tempfile.TemporaryDirectory() as d:

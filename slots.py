@@ -109,6 +109,41 @@ class Slots:
         return [self.br.paint(w, size, seed, steps) for w in words]
 
 
+def change(a, b, side=96):
+    """How much one picture differs from another: mean absolute difference of small RGB copies, 0..1."""
+    x = np.asarray(a.convert('RGB').resize((side, side)), np.float32) / 255
+    y = np.asarray(b.convert('RGB').resize((side, side)), np.float32) / 255
+    return float(np.abs(x - y).mean())
+
+
+def even_slide(sl, frame_at, n, size, seed, start=5, per_round=3, log=None):
+    """Frames whose neighbours differ by about the same amount.
+
+    frame_at(t) gives the slot list at position t in [0, 1]. Paint `start` evenly spaced frames, then keep
+    painting the middle of whichever gaps changed the picture most (up to `per_round` at a time, so Qwen and FLUX
+    swap only twice per round) until there are n frames. A burst gets many frames, a flat stretch few.
+    Returns (ts, images, step changes), sorted by t.
+    """
+    n = max(n, 3)
+    ts = list(np.linspace(0, 1, min(start, n)))
+    imgs = dict(zip(ts, sl.paint_many([frame_at(t) for t in ts], size, seed)))
+    while len(imgs) < n:
+        order = sorted(imgs)
+        gaps = sorted(((change(imgs[a], imgs[b]), a, b) for a, b in zip(order, order[1:]) if b - a > 1 / 64),
+                      reverse=True)
+        if not gaps:
+            break
+        top = gaps[0][0]                     # split only the gaps close to the biggest one: the burst
+        new = [(a + b) / 2 for c, a, b in gaps[:min(per_round, n - len(imgs))] if c >= 0.6 * top]
+        for t, im in zip(new, sl.paint_many([frame_at(t) for t in new], size, seed)):
+            imgs[t] = im
+        if log:
+            log(f'  even slide: {len(imgs)}/{n} frames')
+    order = sorted(imgs)
+    steps = [change(imgs[a], imgs[b]) for a, b in zip(order, order[1:])]
+    return order, [imgs[t] for t in order], steps
+
+
 def save_gif(frames, path, hold=900, step=260, pingpong=True):
     seq = list(frames) + (list(frames)[-2:0:-1] if pingpong and len(frames) > 2 else [])
     dur = [hold if i in (0, len(frames) - 1) else step for i in range(len(seq))]

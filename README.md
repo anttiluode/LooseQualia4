@@ -46,9 +46,14 @@ What the frames show (my reading of the sheet, plus mean pixel change per step o
 the same words, or for which reader carries a modifier. The pictures say the slots paint; only the check says
 how faithfully.
 
-Next, from these runs: **equal-change frames**. Space a slide's frames so each step changes the picture by the
-same amount, with more frames inside the burst and fewer at the flat ends. That would make GIFs that glide
-instead of jump.
+**Built from this: even steps** (on by default; not yet run on the 3060). A slide first paints 5 evenly spaced
+frames and measures how much the picture changes between each pair of neighbours. It then keeps painting the middle
+of the gaps that changed most until it has the requested frames (12 by default). Every frame painted goes into the
+GIF, so nothing is wasted.
+
+On a synthetic picture that jumps around t = 0.55 like golden → stormy, the biggest step falls from 47% of the
+total change with uniform frames to 18%, and 7 of the 12 frames land inside the jump. Each slide's `slide.json`
+now records its t values, step changes and biggest-step share, so the real slides can be checked the same way.
 
 ## Why
 
@@ -127,8 +132,9 @@ python3.13 loose4.py        # opens http://127.0.0.1:8044
 
 - **Four slot cards.** Each has a concept, a destination and a slider between them. Turn slots on and off. Any
   word or short phrase works; the palettes only suggest.
-- **Slide ▶** moves one slot from its concept to its destination in N frames (8 by default) with the same seed,
-  while the others rest. The frames crossfade on the stage, and the GIF and frames are saved in
+- **Slide ▶** moves one slot from its concept to its destination in N frames (12 by default) with the same seed,
+  while the others rest. With **even steps** the frames crowd into the part of the slide where the picture
+  changes and thin out where it doesn't. The frames crossfade on the stage, and the GIF and frames are saved in
   `runs/<time>_slide_<slot>/`.
 - **Wander** picks a slot, gives it a new destination from its palette, slides it and goes on. It slides one slot
   at a time, never all of them, so the picture never repeats itself the way a whole-vector trip did.
